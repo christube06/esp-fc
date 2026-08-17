@@ -4,6 +4,8 @@
   #include "TargetESP32c3.h"
 #elif defined(ESP32S2)
   #include "TargetESP32s2.h"
+#elif defined(ESP32S3) && defined(ESPFC_TARGET_ESP32S3_ZERO)
+  #include "TargetESP32S3Zero.h"
 #elif defined(ESP32S3)
   #include "TargetESP32s3.h"
 #elif defined(ESP32)

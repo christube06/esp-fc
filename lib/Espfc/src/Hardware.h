@@ -8,6 +8,7 @@
 #include "Device/BusSPI.hpp"
 #endif
 #include "Device/BusSlave.hpp"
+#include "Utils/Timer.h"
 
 namespace Espfc {
 
@@ -22,6 +23,8 @@ public:
   void detectGyro();
   void detectMag();
   void detectBaro();
+  void detectOsd();
+  void updateOsd();
 
 #if defined(ESPFC_SPI_0)
   template<typename Dev>
@@ -58,6 +61,8 @@ public:
 
 private:
   Model& _model;
+  Utils::Timer _osdTimer;
+  bool _osdActive = false;
 };
 
 } // namespace Espfc

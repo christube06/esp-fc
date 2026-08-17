@@ -782,7 +782,11 @@ class ModelConfig
       [PIN_SPI_0_MISO] = ESPFC_SPI_0_MISO,
       [PIN_SPI_CS0] = ESPFC_SPI_CS_GYRO,
       [PIN_SPI_CS1] = ESPFC_SPI_CS_BARO,
+#ifdef ESPFC_SPI_CS_OSD
+      [PIN_SPI_CS2] = ESPFC_SPI_CS_OSD,
+#else
       [PIN_SPI_CS2] = -1,
+#endif
 #endif
     };
     SerialPortConfig serial[SERIAL_UART_COUNT] = {

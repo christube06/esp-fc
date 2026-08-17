@@ -25,26 +25,35 @@ int BusSPI::begin(int8_t sck, int8_t mosi, int8_t miso, int8_t ss)
 
 int8_t BusSPI::read(uint8_t devAddr, uint8_t regAddr, uint8_t length, uint8_t* data)
 {
-  transfer(devAddr, regAddr | SPI_READ, length, nullptr, data, SPI_SPEED_NORMAL);
-  return length;
+  return read(devAddr, regAddr, length, data, SPI_SPEED_NORMAL, SPI_MODE0);
 }
 
 int8_t FAST_CODE_ATTR BusSPI::readFast(uint8_t devAddr, uint8_t regAddr, uint8_t length, uint8_t* data)
 {
-  transfer(devAddr, regAddr | SPI_READ, length, nullptr, data, SPI_SPEED_FAST);
-  return length;
+  return read(devAddr, regAddr, length, data, SPI_SPEED_FAST, SPI_MODE0);
 }
 
 bool BusSPI::write(uint8_t devAddr, uint8_t regAddr, uint8_t length, const uint8_t* data)
 {
-  transfer(devAddr, regAddr & SPI_WRITE, length, data, nullptr, SPI_SPEED_NORMAL);
+  return write(devAddr, regAddr, length, data, SPI_SPEED_NORMAL, SPI_MODE0);
+}
+
+int8_t BusSPI::read(uint8_t devAddr, uint8_t regAddr, uint8_t length, uint8_t* data, uint32_t speed, uint8_t dataMode)
+{
+  transfer(devAddr, regAddr | SPI_READ, length, nullptr, data, speed, dataMode);
+  return length;
+}
+
+bool BusSPI::write(uint8_t devAddr, uint8_t regAddr, uint8_t length, const uint8_t* data, uint32_t speed, uint8_t dataMode)
+{
+  transfer(devAddr, regAddr & SPI_WRITE, length, data, nullptr, speed, dataMode);
   return true;
 }
 
 void FAST_CODE_ATTR BusSPI::transfer(uint8_t devAddr, uint8_t regAddr, uint8_t length, const uint8_t* in, uint8_t* out,
-                                     uint32_t speed)
+                                     uint32_t speed, uint8_t dataMode)
 {
-  _dev.beginTransaction(SPISettings(speed, MSBFIRST, SPI_MODE0));
+  _dev.beginTransaction(SPISettings(speed, MSBFIRST, dataMode));
   Hal::Gpio::digitalWrite(devAddr, LOW);
 #if defined(ARCH_RP2040)
   _dev.transfer(regAddr);

@@ -89,6 +89,7 @@ int FAST_CODE_ATTR Espfc::update(bool externalTrigger)
   _serial.update();
   _buzzer.update();
   _model.state.led.update();
+  _hardware.updateOsd();
   _model.state.stats.update();
 
   return 1;

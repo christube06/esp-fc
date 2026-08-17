@@ -28,8 +28,13 @@ public:
 
   bool write(uint8_t devAddr, uint8_t regAddr, uint8_t length, const uint8_t* data) override;
 
+  int8_t read(uint8_t devAddr, uint8_t regAddr, uint8_t length, uint8_t* data, uint32_t speed, uint8_t dataMode);
+
+  bool write(uint8_t devAddr, uint8_t regAddr, uint8_t length, const uint8_t* data, uint32_t speed, uint8_t dataMode);
+
 private:
-  void transfer(uint8_t devAddr, uint8_t regAddr, uint8_t length, const uint8_t* in, uint8_t* out, uint32_t speed);
+  void transfer(uint8_t devAddr, uint8_t regAddr, uint8_t length, const uint8_t* in, uint8_t* out, uint32_t speed,
+                uint8_t dataMode);
 
   ESPFC_SPI_0_DEV_T& _dev;
 };

@@ -15,6 +15,10 @@
 #include "Device/Mag/MagHMC5883L.hpp"
 #include "Device/Mag/MagQMC5883L.hpp"
 #include "Device/Mag/MagQMC5883P.hpp"
+#if defined(ESPFC_SPI_0)
+#include "Device/Osd/Max7456.hpp"
+#include "Device/Osd/ScreenBuffer.hpp"
+#endif
 #include "Hal/Gpio.h"
 #include "Hal/Time.hpp"
 #if defined(ESPFC_WIFI_ALT)
@@ -50,6 +54,10 @@ static Espfc::Device::Mag::MagAK8963 ak8963;
 static Espfc::Device::Baro::BaroBMP085 bmp085;
 static Espfc::Device::Baro::BaroBMP280 bmp280;
 static Espfc::Device::Baro::BaroSPL06 spl06;
+#if defined(ESPFC_SPI_0)
+static Espfc::Device::Osd::Max7456 max7456;
+static Espfc::Device::Osd::ScreenBuffer osdScreen;
+#endif
 } // namespace
 
 namespace Espfc {
@@ -62,6 +70,7 @@ int Hardware::begin()
   detectGyro();
   detectMag();
   detectBaro();
+  detectOsd();
   return 1;
 }
 
@@ -194,6 +203,36 @@ void Hardware::detectBaro()
 
   _model.state.baro.dev = detectedBaro;
   _model.state.baro.present = (bool)detectedBaro;
+}
+
+void Hardware::detectOsd()
+{
+#if defined(ESPFC_SPI_0)
+  const int chipSelect = _model.config.pin[PIN_SPI_CS2];
+  if (chipSelect == -1) return;
+
+  const bool detected = max7456.begin(spiBus, chipSelect);
+  _model.logger.info().log("SPI").log("MAX7456").logln(detected ? "Y" : "N");
+
+  if (!detected) return;
+
+  _osdActive = osdScreen.begin(max7456);
+  if (_osdActive)
+  {
+    osdScreen.writeText(0, 0, "ESPFC OSD");
+    _osdTimer.setRate(20);
+  }
+#endif
+}
+
+void Hardware::updateOsd()
+{
+#if defined(ESPFC_SPI_0)
+  if (!_osdActive || !_osdTimer.check()) return;
+
+  // Four cells at 20 Hz bounds normal OSD traffic to 80 changed cells/s.
+  osdScreen.flush(4);
+#endif
 }
 
 void Hardware::restart(const Model& model)
